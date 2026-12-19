@@ -44,12 +44,7 @@
     </section>
 
     <section id="appView" class="hidden">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow"><span class="pulse-dot"></span> ОБЩИЙ WORKSPACE</div>
-          <h1>Доска <span>отчётов</span></h1>
-          <p>Баги и идеи с прозрачным статусом и историей изменений.</p>
-        </div>
+      <div class="page-heading minimal-heading">
         <button id="createReportBtn" class="btn btn-primary create-btn" type="button"><span class="plus">＋</span> Новый отчёт</button>
       </div>
 
@@ -62,7 +57,7 @@
 
       <section class="board-panel">
         <div class="board-toolbar">
-          <div class="board-title"><div class="section-glyph">▦</div><div><h2>Список отчётов</h2><p><span id="visibleCount">0</span> записей в текущем фильтре</p></div></div>
+          <div class="board-title"><div><h2>Отчёты</h2><p><span id="visibleCount">0</span> записей</p></div></div>
           <button id="refreshBtn" class="icon-btn refresh-btn" type="button" title="Обновить список" aria-label="Обновить список">↻</button>
         </div>
         <div class="filters-row">
@@ -75,7 +70,7 @@
         <div id="reportsList" class="reports-list"></div>
         <div id="loadError" class="load-error hidden" role="alert"></div>
       </section>
-      <div class="page-footer"><span><span class="footer-dot"></span> Синхронизация через Supabase</span><span>Все даты отображаются по местному времени устройства</span></div>
+      
     </section>
   </main>
 
