@@ -97,6 +97,7 @@
             <div class="field"><label for="reportActual">Фактический результат</label><textarea id="reportActual" rows="2" maxlength="4000" placeholder="Что происходит сейчас"></textarea></div>
           </div>
         </div>
+        <div class="field attachment-field"><label for="reportImages">Изображения</label><input id="reportImages" type="file" accept="image/*" multiple /><small class="muted">До 5 изображений, каждое до 5 МБ. Форматы: JPG, PNG, WebP и другие изображения.</small><div id="imageSelection" class="image-selection"></div></div>
         <div id="editStatusFields" class="field hidden"><label for="reportEditStatus">Статус <em>только владелец</em></label><select id="reportEditStatus"><option value="new">Новый</option><option value="under_review">На рассмотрении</option><option value="approved">Одобрено</option><option value="rejected">Отклонено</option><option value="in_progress">В работе</option><option value="fixed">Исправлено</option><option value="not_fixed">Не исправлено</option></select></div>
         <div id="reportFormError" class="form-error hidden" role="alert"></div>
         <div class="modal-actions"><button class="btn btn-secondary" data-close="reportModal" type="button">Отмена</button><button id="saveReportBtn" class="btn btn-primary" type="submit">Отправить отчёт <span>→</span></button></div>
@@ -110,6 +111,7 @@
       <div class="detail-title-row"><div><h2 id="detailTitle">Отчёт</h2><p id="detailSubtitle" class="muted"></p></div><button id="editReportBtn" class="btn btn-secondary small-btn" type="button">✎ Редактировать</button></div>
       <div class="detail-meta-grid" id="detailMeta"></div>
       <div class="detail-section"><h3>Описание</h3><div id="detailDescription" class="detail-text"></div></div>
+      <div id="detailAttachmentsSection" class="detail-section hidden"><h3>Изображения</h3><div id="detailAttachments" class="detail-attachments"></div></div>
       <div id="detailBugInfo" class="detail-bug-info">
         <div class="detail-section"><h3>Шаги воспроизведения</h3><div id="detailSteps" class="detail-text muted-block"></div></div>
         <div class="form-grid two-col detail-results"><div class="detail-section"><h3>Ожидалось</h3><div id="detailExpected" class="detail-text muted-block"></div></div><div class="detail-section"><h3>Получено</h3><div id="detailActual" class="detail-text muted-block"></div></div></div>

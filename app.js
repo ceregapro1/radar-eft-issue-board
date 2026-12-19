@@ -11,7 +11,7 @@ const KIND = { bug: 'Баг / ошибка', feature: 'Предложение' }
 const PRIORITY = { low: 'Низкий', normal: 'Обычный', high: 'Высокий', critical: 'Критичный' };
 const STATUS_ICON = { new: '○', under_review: '◷', approved: '✓', rejected: '×', in_progress: '↗', fixed: '✓', not_fixed: '×' };
 let supabase = null;
-const state = { session: null, user: null, profile: null, reports: [], currentReport: null, editingId: null, busy: false };
+const state = { session: null, user: null, profile: null, reports: [], currentReport: null, editingId: null, busy: false, existingAttachments: [], selectedImages: [] };
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -188,6 +188,7 @@ function setFormValue(id, value) { $('#' + id).value = value ?? ''; }
 function openCreate() {
   state.editingId = null;
   $('#reportForm').reset();
+  state.existingAttachments = []; state.selectedImages = []; renderSelectedImages();
   $('#reportModalTitle').textContent = 'Создать отчёт';
   $('#saveReportBtn').innerHTML = 'Отправить отчёт <span>→</span>';
   show($('#editStatusFields'), false);
@@ -208,6 +209,7 @@ function openEdit(report) {
   setFormValue('reportSteps', report.steps_to_reproduce);
   setFormValue('reportExpected', report.expected_result);
   setFormValue('reportActual', report.actual_result);
+  state.existingAttachments = Array.isArray(report.attachments) ? [...report.attachments] : []; state.selectedImages = []; $('#reportImages').value = ''; renderSelectedImages();
   show($('#editStatusFields'), isOwner());
   if (isOwner()) setFormValue('reportEditStatus', report.status);
   show($('#reportFormError'), false);
@@ -218,6 +220,27 @@ function openEdit(report) {
 function updateKindFields() {
   const showBugFields = $('#reportKind').value === 'bug';
   show($('#bugExtraFields'), showBugFields);
+}
+
+function renderSelectedImages() {
+  const box = $('#imageSelection');
+  if (!box) return;
+  const existing = state.existingAttachments.map((path, i) => `<span class="image-file">Прикреплено ${i + 1}<button type="button" data-remove-existing="${i}" aria-label="Убрать изображение">×</button></span>`).join('');
+  const selected = state.selectedImages.map((file, i) => `<span class="image-file">${esc(file.name)}<button type="button" data-remove-selected="${i}" aria-label="Убрать файл">×</button></span>`).join('');
+  box.innerHTML = existing + selected;
+}
+
+async function uploadSelectedImages(reportId) {
+  if (!state.selectedImages.length) return [...state.existingAttachments];
+  const paths = [...state.existingAttachments];
+  for (const file of state.selectedImages) {
+    const ext = (file.name.split('.').pop() || 'img').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'img';
+    const path = `${reportId}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from('report-attachments').upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw new Error(`Не удалось загрузить ${file.name}: ${error.message}`);
+    paths.push(path);
+  }
+  return paths;
 }
 
 async function saveReport(event) {
@@ -231,6 +254,10 @@ async function saveReport(event) {
     errorNode.textContent = 'Заполни название и описание.';
     show(errorNode);
     return;
+  }
+  if (state.selectedImages.length + state.existingAttachments.length > 5) {
+    errorNode.textContent = 'Можно прикрепить не более 5 изображений к одному отчёту.';
+    show(errorNode); return;
   }
   const payload = {
     kind: $('#reportKind').value,
@@ -249,24 +276,33 @@ async function saveReport(event) {
     payload.status = $('#reportEditStatus').value;
   }
   button.disabled = true;
-  button.textContent = state.editingId ? 'Сохраняем…' : 'Отправляем…';
-  let result;
-  if (state.editingId) {
-    result = await supabase.from('reports').update(payload).eq('id', state.editingId);
-  } else {
-    result = await supabase.from('reports').insert(payload);
-  }
-  button.disabled = false;
-  button.innerHTML = state.editingId ? 'Сохранить изменения <span>→</span>' : 'Отправить отчёт <span>→</span>';
-  if (result.error) {
-    errorNode.textContent = 'Не удалось сохранить: ' + result.error.message;
+  button.textContent = 'Сохраняем…';
+  try {
+    let reportId = state.editingId;
+    if (state.editingId) {
+      const { error } = await supabase.from('reports').update(payload).eq('id', state.editingId);
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase.from('reports').insert(payload).select('id').single();
+      if (error) throw error;
+      reportId = data.id;
+    }
+    const paths = await uploadSelectedImages(reportId);
+    if (paths.length || state.selectedImages.length) {
+      const { error } = await supabase.from('reports').update({ attachments: paths }).eq('id', reportId);
+      if (error) throw error;
+    }
+    closeModal('reportModal');
+    await loadReports();
+    showToast(state.editingId ? 'Изменения сохранены' : 'Отчёт добавлен на общую доску');
+    state.editingId = null; state.existingAttachments = []; state.selectedImages = [];
+  } catch (error) {
+    errorNode.textContent = 'Не удалось сохранить: ' + (error.message || 'неизвестная ошибка');
     show(errorNode);
-    return;
+  } finally {
+    button.disabled = false;
+    button.innerHTML = state.editingId ? 'Сохранить изменения <span>→</span>' : 'Отправить отчёт <span>→</span>';
   }
-  closeModal('reportModal');
-  await loadReports();
-  showToast(state.editingId ? 'Изменения сохранены' : 'Отчёт добавлен на общую доску');
-  state.editingId = null;
 }
 
 async function openDetail(id) {
@@ -287,6 +323,18 @@ async function openDetail(id) {
     ['ID', '#' + report.id.slice(0, 8).toUpperCase()]
   ].map(([label, value]) => `<div class="detail-meta"><small>${esc(label)}</small><b>${esc(value)}</b></div>`).join('');
   $('#detailDescription').textContent = report.description || 'Описание не добавлено.';
+  const attachmentPaths = Array.isArray(report.attachments) ? report.attachments : [];
+  const attachmentBox = $('#detailAttachments');
+  attachmentBox.innerHTML = '';
+  show($('#detailAttachmentsSection'), attachmentPaths.length > 0);
+  for (const path of attachmentPaths) {
+    const { data } = await supabase.storage.from('report-attachments').createSignedUrl(path, 3600);
+    if (data?.signedUrl) {
+      const link = document.createElement('a'); link.href = data.signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'attachment-link';
+      const img = document.createElement('img'); img.src = data.signedUrl; img.alt = 'Изображение к отчёту'; img.loading = 'lazy';
+      link.appendChild(img); attachmentBox.appendChild(link);
+    }
+  }
   $('#detailSteps').textContent = report.steps_to_reproduce || 'Не указано.';
   $('#detailExpected').textContent = report.expected_result || 'Не указано.';
   $('#detailActual').textContent = report.actual_result || 'Не указано.';
@@ -381,6 +429,22 @@ function bindEvents() {
   $('#statusFilter').addEventListener('change', renderList);
   $('#reportKind').addEventListener('change', updateKindFields);
   $('#reportForm').addEventListener('submit', saveReport);
+  $('#reportImages').addEventListener('change', (event) => {
+    const files = [...(event.target.files || [])];
+    const valid = files.filter((file) => file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024);
+    if (valid.length !== files.length) showToast('Принимаются только изображения до 5 МБ каждое.', true);
+    const room = Math.max(0, 5 - state.existingAttachments.length - state.selectedImages.length);
+    state.selectedImages.push(...valid.slice(0, room));
+    if (valid.length > room) showToast('Можно прикрепить максимум 5 изображений.', true);
+    event.target.value = ''; renderSelectedImages();
+  });
+  $('#imageSelection').addEventListener('click', (event) => {
+    const existing = event.target.closest('[data-remove-existing]');
+    const selected = event.target.closest('[data-remove-selected]');
+    if (existing) state.existingAttachments.splice(Number(existing.dataset.removeExisting), 1);
+    if (selected) state.selectedImages.splice(Number(selected.dataset.removeSelected), 1);
+    renderSelectedImages();
+  });
   $('#editReportBtn').addEventListener('click', () => state.currentReport && openEdit(state.currentReport));
   $('#saveStatusBtn').addEventListener('click', saveStatus);
   $('#deleteReportBtn').addEventListener('click', deleteCurrentReport);
