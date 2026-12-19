@@ -97,7 +97,7 @@
             <div class="field"><label for="reportActual">Фактический результат</label><textarea id="reportActual" rows="2" maxlength="4000" placeholder="Что происходит сейчас"></textarea></div>
           </div>
         </div>
-        <div class="field attachment-field"><label for="reportImages">Изображения</label><input id="reportImages" type="file" accept="image/*" multiple /><small class="muted">До 5 изображений, каждое до 5 МБ. Форматы: JPG, PNG, WebP и другие изображения.</small><div id="imageSelection" class="image-selection"></div></div>
+        <div class="field attachment-field"><label for="reportImages">Изображения</label><input id="reportImages" type="file" accept="image/*" multiple /><small class="muted">До 8 изображений, каждое до 20 МБ. Форматы: JPG, PNG, WebP и другие изображения.</small><div id="imageSelection" class="image-selection"></div></div>
         <div id="editStatusFields" class="field hidden"><label for="reportEditStatus">Статус <em>только владелец</em></label><select id="reportEditStatus"><option value="new">Новый</option><option value="under_review">На рассмотрении</option><option value="approved">Одобрено</option><option value="rejected">Отклонено</option><option value="in_progress">В работе</option><option value="fixed">Исправлено</option><option value="not_fixed">Не исправлено</option></select></div>
         <div id="reportFormError" class="form-error hidden" role="alert"></div>
         <div class="modal-actions"><button class="btn btn-secondary" data-close="reportModal" type="button">Отмена</button><button id="saveReportBtn" class="btn btn-primary" type="submit">Отправить отчёт <span>→</span></button></div>

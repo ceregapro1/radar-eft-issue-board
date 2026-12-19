@@ -255,8 +255,8 @@ async function saveReport(event) {
     show(errorNode);
     return;
   }
-  if (state.selectedImages.length + state.existingAttachments.length > 5) {
-    errorNode.textContent = 'Можно прикрепить не более 5 изображений к одному отчёту.';
+  if (state.selectedImages.length + state.existingAttachments.length > 8) {
+    errorNode.textContent = 'Можно прикрепить не более 8 изображений к одному отчёту.';
     show(errorNode); return;
   }
   const payload = {
@@ -431,11 +431,11 @@ function bindEvents() {
   $('#reportForm').addEventListener('submit', saveReport);
   $('#reportImages').addEventListener('change', (event) => {
     const files = [...(event.target.files || [])];
-    const valid = files.filter((file) => file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024);
-    if (valid.length !== files.length) showToast('Принимаются только изображения до 5 МБ каждое.', true);
-    const room = Math.max(0, 5 - state.existingAttachments.length - state.selectedImages.length);
+    const valid = files.filter((file) => file.type.startsWith('image/') && file.size <= 20 * 1024 * 1024);
+    if (valid.length !== files.length) showToast('Принимаются только изображения до 20 МБ каждое.', true);
+    const room = Math.max(0, 8 - state.existingAttachments.length - state.selectedImages.length);
     state.selectedImages.push(...valid.slice(0, room));
-    if (valid.length > room) showToast('Можно прикрепить максимум 5 изображений.', true);
+    if (valid.length > room) showToast('Можно прикрепить максимум 8 изображений.', true);
     event.target.value = ''; renderSelectedImages();
   });
   $('#imageSelection').addEventListener('click', (event) => {
