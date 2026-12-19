@@ -6,16 +6,11 @@
   <meta name="theme-color" content="#10141c" />
   <meta name="description" content="Закрытая доска баг-репортов и предложений Radar EFT." />
   <title>Radar EFT — баг-репорты</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <header class="topbar">
+    <header class="topbar">
     <a class="brand" href="#" aria-label="Radar EFT — главная">
       <span class="brand-mark"><span></span><span></span><span></span></span>
       <span class="brand-text"><strong>RADAR <i>EFT</i></strong><small>ISSUE TRACKER</small></span>
@@ -33,30 +28,18 @@
     </section>
 
     <section id="loginView" class="login-layout hidden">
-      <div class="login-intro">
-        <div class="eyebrow"><span class="pulse-dot"></span> ISSUE MANAGEMENT</div>
-        <h1>Проблемы.<br><span>Решения.</span><br>По порядку.</h1>
-        <p>Одна общая доска для багов и предложений. У каждого изменения есть статус, автор и дата — ничего не теряется в переписке.</p>
-        <div class="login-points">
-          <div><span class="point-icon">01</span><span><b>Фиксация</b><small>Описание, шаги и версия</small></span></div>
-          <div><span class="point-icon">02</span><span><b>Рассмотрение</b><small>Одобрено, отклонено или в работе</small></span></div>
-          <div><span class="point-icon">03</span><span><b>Результат</b><small>Исправлено или не исправлено — с датой</small></span></div>
-        </div>
-      </div>
       <div class="login-card">
-        <div class="card-kicker">ДОСТУП ПО ПРИГЛАШЕНИЮ</div>
-        <h2>Войти в систему</h2>
-        <p class="muted">Войти могут только два добавленных аккаунта.</p>
+        <h1>Radar EFT</h1>
+        <p class="muted">Вход в систему баг-репортов</p>
         <form id="loginForm" class="form-stack">
           <label for="loginEmail">Электронная почта</label>
-          <input id="loginEmail" name="email" type="email" placeholder="you@example.com" autocomplete="username" required />
+          <input id="loginEmail" name="email" type="email" placeholder="Почта" autocomplete="username" required />
           <label for="loginPassword">Пароль</label>
-          <input id="loginPassword" name="password" type="password" placeholder="Введите пароль" autocomplete="current-password" required />
-          <button id="loginBtn" class="btn btn-primary btn-wide" type="submit">Войти <span>→</span></button>
+          <input id="loginPassword" name="password" type="password" placeholder="Пароль" autocomplete="current-password" required />
+          <button id="loginBtn" class="btn btn-primary btn-wide" type="submit">Войти</button>
           <div id="loginError" class="form-error hidden" role="alert"></div>
         </form>
-        <div id="accessDenied" class="access-denied hidden"><b>У этого аккаунта нет доступа.</b><span>Владелец должен добавить его в список разрешённых пользователей Supabase.</span><button id="deniedSignOutBtn" class="btn btn-secondary btn-wide" type="button">Выйти из аккаунта</button></div>
-        <div class="login-foot"><span class="lock-icon">▣</span> Доступ ограничивается на уровне базы данных</div>
+        <div id="accessDenied" class="access-denied hidden"><b>Нет доступа к этому аккаунту.</b><span>Обратись к владельцу сайта.</span><button id="deniedSignOutBtn" class="btn btn-secondary btn-wide" type="button">Выйти</button></div>
       </div>
     </section>
 
